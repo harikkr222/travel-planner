@@ -46,6 +46,11 @@ def find_routes(origin, destination):
             if connects and wait_time(first, second) >= MIN_WAIT:
                 routes.append([first, second])
     return routes
+def travel_time(route):
+    start_time= to_minutes(route[0]["departs"])
+    reach_time= to_minutes(route[-1]['arrives'])
+    time_taken = reach_time - start_time
+    return time_taken
 
 def total_fare(route):
     return sum(int(trip["fare"]) for trip in route)
@@ -58,6 +63,7 @@ def print_route(route):
         print(trip["from"], trip["departs"], "->", trip["to"], trip["arrives"], "by", trip["mode"])
         previous = trip
     print("Total fare:", total_fare(route))
+    print('travel time:', travel_time(route),'minutes')
     print()
 
 routes = find_routes("Thrissur", "Bengaluru")
