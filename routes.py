@@ -1,14 +1,29 @@
 import csv
+import psycopg2
 
 MIN_WAIT = 30
 
 def load_trips():
-    available = []
-    with open("trips.csv", newline="") as file:
-        for row in csv.DictReader(file):
-            if int(row["seats"]) > 0:
-                available.append(row)
-    return available
+
+        conn = psycopg2.connect(
+            host="localhost", port=5434, dbname="travel",
+            user="postgres", password="travel123"
+        )
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT s.name, f.name, t.mode,
+                   TO_CHAR(t.departs, 'HH24:MI'),
+                   TO_CHAR(t.arrives, 'HH24:MI'),
+                   t.fare, t.seats
+            FROM trips t
+            JOIN cities s ON t.from_city_id = s.city_id
+            JOIN cities f ON t.to_city_id = f.city_id
+            WHERE t.seats > 0;
+        """)
+        columns = ["from", "to", "mode", "departs", "arrives", "fare", "seats"]
+        available = [dict(zip(columns, row)) for row in cur.fetchall()]
+        conn.close()
+        return available
 
 def to_minutes(time):
     hours, minutes = time.split(":")
