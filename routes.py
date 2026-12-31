@@ -68,6 +68,12 @@ def print_route(route):
 
 routes = find_routes("Thrissur", "Bengaluru")
 print("Routes found:", len(routes))
+choice=input('sort by affordable rate or travel time?')
+if choice == "fast":
+    routes.sort(key=travel_time)
+else:
+    routes.sort(key=total_fare)
+
 
 for route in sorted(routes, key=total_fare):
     print_route(route)
